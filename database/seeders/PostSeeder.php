@@ -10,36 +10,47 @@ class PostSeeder extends Seeder
 {
     public function run(): void
     {
-        // [title, body, status, created_at] — spread over months/years to try the filters
-        $rows = [
-            ['Design login page', 'Sketch the layout and pick colours.', 'done', '2026-10-05'],
-            ['Set up database', 'Create tables and run migrations.', 'done', '2026-10-18'],
-            ['Write project proposal', 'Draft goals, scope and timeline.', 'done', '2026-11-02'],
-            ['Build posts page', 'Create, edit, show and delete posts.', 'done', '2026-12-18'],
-            ['Dashboard board', 'Todo, Doing and Done lists with filters.', 'doing', '2026-12-21'],
-            ['Add user accounts to posts', 'Each post belongs to the logged-in user.', 'doing', '2026-12-20'],
-            ['Landing page', 'Replace the default welcome page.', 'doing', '2026-11-25'],
-            ['Write README', 'Add screenshots and setup steps.', 'todo', '2026-12-19'],
-            ['Add search to posts', 'Filter the posts table by title.', 'todo', '2026-12-17'],
-            ['Deploy website', 'Put the site online for the portfolio.', 'todo', '2026-11-30'],
-            ['Plan 2025 goals', 'Older task to test the year filter.', 'done', '2025-12-15'],
-            ['Learn Tailwind basics', 'Older task to test the year filter.', 'doing', '2025-09-10'],
+        // remove the earlier demo employees (and their tasks) from the first version of this seeder
+        $old = User::whereIn('email', ['alice@example.com', 'ben@example.com'])->pluck('id');
+        Post::whereIn('user_id', $old)->delete();
+        User::whereIn('id', $old)->delete();
+
+        // 1 boss + 2 employees, all with password "password"
+        $make = function (string $name, string $email, string $role) {
+            $user = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => 'password']);
+            $user->forceFill(['role' => $role])->save(); // role is not mass-assignable on purpose
+            return $user;
+        };
+        $boss = $make('Boss', 'boss@gmail.com', 'boss');
+        $e1 = $make('Employee 1', 'employee1@gmail.com', 'employee');
+        $e2 = $make('Employee 2', 'employee2@gmail.com', 'employee');
+
+        // [owner, title, body, status, priority, created_at, new?]  — each employee gets different tasks
+        $tasks = [
+            [$e1, 'Design login page', 'Sketch the layout and pick colours.', 'done', 'normal', '2026-10-05', false],
+            [$e1, 'Build landing page', 'Hero section, features and a login button.', 'doing', 'urgent', '2026-12-20', false],
+            [$e1, 'Fix mobile menu', 'The sidebar overlaps the content on phones.', 'todo', 'urgent', '2026-12-21', true],
+            [$e1, 'Write README', 'Add screenshots and setup steps.', 'todo', 'normal', '2026-12-19', true],
+            [$e1, 'Pick brand colours', 'Older task to test the year filter.', 'done', 'normal', '2025-12-15', false],
+            [$e1, 'Logo variations', 'Export the logo in 3 sizes.', 'doing', 'normal', '2026-11-25', false],
+
+            [$e2, 'Set up database', 'Create tables and run migrations.', 'done', 'normal', '2026-10-18', false],
+            [$e2, 'Add search to posts', 'Filter the tasks table by title.', 'todo', 'normal', '2026-12-17', false],
+            [$e2, 'Deploy website', 'Put the site online for the portfolio.', 'todo', 'urgent', '2026-12-21', true],
+            [$e2, 'Backup script', 'Daily backup of the database.', 'doing', 'urgent', '2026-12-18', false],
+            [$e2, 'Learn Pest testing', 'Older task to test the year filter.', 'doing', 'normal', '2025-09-10', false],
+            [$e2, 'Write project proposal', 'Draft goals, scope and timeline.', 'done', 'normal', '2026-11-02', false],
         ];
 
-        // two demo employees (password: "password"); your own account stays the boss
-        $team = collect([['Alice Tan', 'alice@example.com'], ['Ben Lim', 'ben@example.com']])
-            ->map(fn ($u) => User::firstOrCreate(['email' => $u[1]], ['name' => $u[0], 'password' => 'password']));
-        $boss = User::where('role', 'boss')->first();
-
-        foreach ($rows as $i => [$title, $body, $status, $date]) {
+        foreach ($tasks as [$owner, $title, $body, $status, $priority, $date, $isNew]) {
             // updateOrCreate by title so running the seeder twice does not duplicate rows
             Post::updateOrCreate(['title' => $title], [
                 'body' => $body,
                 'status' => $status,
-                'user_id' => $team[$i % 2]->id,
-                'assigned_by' => $boss?->id,
-                'priority' => in_array($i, [4, 7, 9]) ? 'urgent' : 'normal',
-                'seen_at' => in_array($i, [7, 8]) ? null : now(), // two tasks still "new"
+                'priority' => $priority,
+                'user_id' => $owner->id,
+                'assigned_by' => $boss->id,
+                'seen_at' => $isNew ? null : now(),
             ])->forceFill(['created_at' => $date])->save();
         }
     }
