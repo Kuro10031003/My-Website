@@ -38,9 +38,12 @@
                 </div>
                 <ul class="{{ $list }}">
                     @forelse ($posts->get($key, collect()) as $post)
-                        <li wire:key="item-{{ $post->id }}" class="px-4 py-3">
-                            <div class="font-medium">{{ $post->title }}</div>
-                            <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}</div>
+                        <li wire:key="item-{{ $post->id }}" class="flex items-center justify-between gap-3 px-4 py-3">
+                            <div>
+                                <div class="font-medium">{{ $post->title }}</div>
+                                <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}</div>
+                            </div>
+                            <x-status-select :post="$post" />
                         </li>
                     @empty
                         <li class="px-4 py-6 text-center text-sm text-zinc-500">Nothing in {{ \App\Models\Post::STATUSES[$key] }}. Set a post's status on the Posts page.</li>
@@ -61,10 +64,13 @@
         </div>
         <ul class="{{ $list }}">
             @forelse ($posts['doing'] as $post)
-                <li wire:key="item-{{ $post->id }}" class="px-4 py-3">
-                    <div class="font-medium">{{ $post->title }}</div>
-                    <div class="text-sm text-zinc-500">{{ $post->body }}</div>
-                    <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}</div>
+                <li wire:key="item-{{ $post->id }}" class="flex items-center justify-between gap-3 px-4 py-3">
+                    <div>
+                        <div class="font-medium">{{ $post->title }}</div>
+                        <div class="text-sm text-zinc-500">{{ $post->body }}</div>
+                        <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}</div>
+                    </div>
+                    <x-status-select :post="$post" />
                 </li>
             @empty
                 <li class="px-4 py-6 text-center text-sm text-zinc-500">{{ $search !== '' ? 'No Doing posts match your search.' : 'Nothing in Doing. Set a post\'s status on the Posts page.' }}</li>

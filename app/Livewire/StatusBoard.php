@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Post;
+use Illuminate\Validation\Rule;
 use Livewire\Component;
 
 class StatusBoard extends Component
@@ -10,6 +11,13 @@ class StatusBoard extends Component
     public string $month = '';
     public string $year = '';
     public string $search = '';
+
+    public function setStatus(int $id, string $status): void
+    {
+        validator(['status' => $status], ['status' => [Rule::in(array_keys(Post::STATUSES))]])->validate();
+
+        Post::findOrFail($id)->update(['status' => $status]);
+    }
 
     public function render()
     {

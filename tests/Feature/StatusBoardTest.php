@@ -29,3 +29,21 @@ test('search only narrows the doing list', function () {
         ->set('search', 'alp')
         ->assertSee('Alpha')->assertDontSee('Beta')->assertSee('Gamma');
 });
+
+test('a post can be moved to another status from the board', function () {
+    $this->actingAs(User::factory()->create());
+    $post = Post::create(['title' => 'Move me', 'body' => 'x', 'status' => 'todo']);
+
+    Livewire::test(StatusBoard::class)->call('setStatus', $post->id, 'done');
+
+    expect($post->fresh()->status)->toBe('done');
+});
+
+test('an invalid status is rejected', function () {
+    $this->actingAs(User::factory()->create());
+    $post = Post::create(['title' => 'Stay', 'body' => 'x', 'status' => 'todo']);
+
+    Livewire::test(StatusBoard::class)->call('setStatus', $post->id, 'bogus')->assertHasErrors('status');
+
+    expect($post->fresh()->status)->toBe('todo');
+});
