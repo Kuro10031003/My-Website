@@ -5,13 +5,13 @@
             <flux:subheading size="lg">{{ __('Track your tasks at a glance') }}</flux:subheading>
         </div>
         <div class="flex gap-2">
-            <flux:select wire:model.live="month" class="max-w-44">
+            <flux:select wire:model.live="month" class="w-44">
                 <flux:select.option value="">All months</flux:select.option>
                 @foreach (range(1, 12) as $m)
                     <flux:select.option value="{{ $m }}">{{ date('F', mktime(0, 0, 0, $m, 1)) }}</flux:select.option>
                 @endforeach
             </flux:select>
-            <flux:select wire:model.live="year" class="max-w-32">
+            <flux:select wire:model.live="year" class="w-32">
                 <flux:select.option value="">All years</flux:select.option>
                 @foreach ($years as $y)
                     <flux:select.option value="{{ $y }}">{{ $y }}</flux:select.option>
