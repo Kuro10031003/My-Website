@@ -6,5 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class Post extends Model
 {
-    protected $fillable = ["title","body"];
+    public const STATUSES = ['todo' => 'Todo', 'doing' => 'Doing', 'done' => 'Done'];
+
+    protected $fillable = ["title","body","status"];
 }

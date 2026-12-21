@@ -12,6 +12,12 @@
             <flux:textarea wire:model="body" label="Body" placeholder="Write your post..." />
             @error('body') <flux:error>{{ $message }}</flux:error> @enderror
 
+            <flux:select wire:model="status" label="Status">
+                @foreach (\App\Models\Post::STATUSES as $value => $label)
+                    <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
+                @endforeach
+            </flux:select>
+
             <div class="flex justify-end">
                 <flux:button type="submit" variant="primary">Save post</flux:button>
             </div>
