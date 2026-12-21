@@ -23,6 +23,8 @@
 
             <flux:spacer />
 
+            <livewire:task-bell />
+
             <flux:sidebar.nav>
                 <flux:sidebar.item icon="folder-git-2" href="https://github.com/laravel/livewire-starter-kit" target="_blank">
                     {{ __('Repository') }}
@@ -92,6 +94,8 @@
         </flux:header>
 
         {{ $slot }}
+
+        <livewire:chat-bubble />
 
         @persist('toast')
             <flux:toast.group>

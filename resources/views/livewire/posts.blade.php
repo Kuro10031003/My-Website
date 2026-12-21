@@ -11,6 +11,8 @@
                 <tr>
                     <th class="px-4 py-3">Title</th>
                     <th class="px-4 py-3">Body</th>
+                    <th class="px-4 py-3">Assigned to</th>
+                    <th class="px-4 py-3">Priority</th>
                     <th class="px-4 py-3">Created</th>
                     <th class="px-4 py-3">Actions</th>
                 </tr>
@@ -20,6 +22,8 @@
                     <tr wire:key="post-{{ $post->id }}" class="border-t border-zinc-200 dark:border-zinc-700">
                         <td class="px-4 py-3 font-medium">{{ $post->title }}</td>
                         <td class="px-4 py-3">{{ $post->body }}</td>
+                        <td class="px-4 py-3">{{ $post->assignee?->name ?? '-' }}</td>
+                        <td class="px-4 py-3">@if ($post->priority === 'urgent')<flux:badge size="sm" color="red">Urgent</flux:badge>@else<span class="text-zinc-500">Not urgent</span>@endif</td>
                         <td class="px-4 py-3">{{ $post->created_at?->format('M j, Y') }}</td>
                         <td class="px-4 py-3 space-x-2">
                             <flux:button type="button" size="sm" wire:click="edit({{ $post->id }})">
@@ -41,7 +45,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="4" class="px-4 py-6 text-center text-zinc-500">No posts yet.</td>
+                        <td colspan="6" class="px-4 py-6 text-center text-zinc-500">No posts yet.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -60,6 +64,12 @@
 
             <flux:textarea wire:model="editBody" label="Body" />
             @error('editBody') <flux:error>{{ $message }}</flux:error> @enderror
+
+            <flux:select wire:model="editStatus" label="Status">
+                @foreach (\App\Models\Post::STATUSES as $value => $label)
+                    <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
+                @endforeach
+            </flux:select>
 
             <div class="flex justify-end">
                 <flux:button type="submit" variant="primary">Save changes</flux:button>
