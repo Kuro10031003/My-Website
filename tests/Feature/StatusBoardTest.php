@@ -6,7 +6,7 @@ use App\Models\User;
 use Livewire\Livewire;
 
 test('board groups posts by status and filters by month and year', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['role' => 'boss']));
 
     Post::create(['title' => 'Old task', 'body' => 'x', 'status' => 'done'])
         ->forceFill(['created_at' => '2025-03-10'])->save();
@@ -19,7 +19,7 @@ test('board groups posts by status and filters by month and year', function () {
 });
 
 test('search only narrows the doing list', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['role' => 'boss']));
 
     Post::create(['title' => 'Alpha', 'body' => 'x', 'status' => 'doing']);
     Post::create(['title' => 'Beta', 'body' => 'x', 'status' => 'doing']);
@@ -31,7 +31,7 @@ test('search only narrows the doing list', function () {
 });
 
 test('a post can be moved to another status from the board', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['role' => 'boss']));
     $post = Post::create(['title' => 'Move me', 'body' => 'x', 'status' => 'todo']);
 
     Livewire::test(StatusBoard::class)->call('setStatus', $post->id, 'done');
@@ -40,7 +40,7 @@ test('a post can be moved to another status from the board', function () {
 });
 
 test('an invalid status is rejected', function () {
-    $this->actingAs(User::factory()->create());
+    $this->actingAs(User::factory()->create(['role' => 'boss']));
     $post = Post::create(['title' => 'Stay', 'body' => 'x', 'status' => 'todo']);
 
     Livewire::test(StatusBoard::class)->call('setStatus', $post->id, 'bogus')->assertHasErrors('status');

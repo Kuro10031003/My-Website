@@ -23,14 +23,19 @@ class Posts extends Component
         $this->loadPosts();
     }
 
+    private function visible()
+    {
+        return Post::visibleTo(auth()->user());
+    }
+
     public function loadPosts(): void
     {
-        $this->posts = Post::latest()->get();
+        $this->posts = $this->visible()->with('assignee')->latest()->get();
     }
 
     public function edit(int $postId): void
     {
-        $post = Post::findOrFail($postId);
+        $post = $this->visible()->findOrFail($postId);
 
         $this->editingPostId = $post->id;
         $this->editTitle = $post->title;
@@ -42,7 +47,7 @@ class Posts extends Component
 
     public function show(int $postId): void
     {
-        $post = Post::findOrFail($postId);
+        $post = $this->visible()->findOrFail($postId);
 
         $this->viewingPostId = $post->id;
         $this->viewTitle = $post->title;
@@ -59,7 +64,7 @@ class Posts extends Component
             'editStatus' => ['required', Rule::in(array_keys(Post::STATUSES))],
         ]);
 
-        Post::findOrFail($this->editingPostId)->update([
+        $this->visible()->findOrFail($this->editingPostId)->update([
             'title' => $validated['editTitle'],
             'body' => $validated['editBody'],
             'status' => $validated['editStatus'],
@@ -72,7 +77,7 @@ class Posts extends Component
 
     public function delete(int $postId): void
     {
-        Post::findOrFail($postId)->delete();
+        $this->visible()->findOrFail($postId)->delete();
         $this->loadPosts();
     }
 

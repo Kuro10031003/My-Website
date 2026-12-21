@@ -25,6 +25,9 @@
         $card = 'flex min-h-0 flex-col overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700';
         $head = 'flex items-center justify-between border-b border-neutral-200 bg-zinc-50 px-4 py-3 dark:border-neutral-700 dark:bg-zinc-800';
         $dot = ['todo' => 'bg-zinc-400', 'doing' => 'bg-blue-500', 'done' => 'bg-green-500'];
+        $row = fn ($post) => $post->isNewFor(auth()->user())
+            ? 'border-s-4 border-s-amber-400 bg-amber-50 dark:bg-amber-400/10'
+            : ($post->priority === 'urgent' ? 'border-s-4 border-s-red-500' : '');
         $list = 'max-h-72 flex-1 divide-y divide-neutral-200 overflow-y-auto dark:divide-neutral-700';
     @endphp
 
@@ -38,10 +41,14 @@
                 </div>
                 <ul class="{{ $list }}">
                     @forelse ($posts->get($key, collect()) as $post)
-                        <li wire:key="item-{{ $post->id }}" class="flex items-center justify-between gap-3 px-4 py-3">
-                            <div>
-                                <div class="font-medium">{{ $post->title }}</div>
-                                <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}</div>
+                        <li wire:key="item-{{ $post->id }}" class="flex items-center justify-between gap-3 px-4 py-3 {{ $row($post) }}">
+                            <div wire:click="markSeen({{ $post->id }})" class="cursor-pointer">
+                                <div class="flex items-center gap-2">
+                                    <span class="font-medium">{{ $post->title }}</span>
+                                    @if ($post->isNewFor(auth()->user()))<flux:badge size="sm" color="amber">New</flux:badge>@endif
+                                    @if ($post->priority === 'urgent')<flux:badge size="sm" color="red">Urgent</flux:badge>@endif
+                                </div>
+                                <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}@if (auth()->user()->isBoss() && $post->assignee) &middot; {{ $post->assignee->name }}@endif</div>
                             </div>
                             <x-status-select :post="$post" />
                         </li>
@@ -64,11 +71,15 @@
         </div>
         <ul class="{{ $list }}">
             @forelse ($posts['doing'] as $post)
-                <li wire:key="item-{{ $post->id }}" class="flex items-center justify-between gap-3 px-4 py-3">
-                    <div>
-                        <div class="font-medium">{{ $post->title }}</div>
+                <li wire:key="item-{{ $post->id }}" class="flex items-center justify-between gap-3 px-4 py-3 {{ $row($post) }}">
+                    <div wire:click="markSeen({{ $post->id }})" class="cursor-pointer">
+                        <div class="flex items-center gap-2">
+                                    <span class="font-medium">{{ $post->title }}</span>
+                                    @if ($post->isNewFor(auth()->user()))<flux:badge size="sm" color="amber">New</flux:badge>@endif
+                                    @if ($post->priority === 'urgent')<flux:badge size="sm" color="red">Urgent</flux:badge>@endif
+                                </div>
                         <div class="text-sm text-zinc-500">{{ $post->body }}</div>
-                        <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}</div>
+                        <div class="text-xs text-zinc-500">{{ $post->created_at?->format('M j, Y') }}@if (auth()->user()->isBoss() && $post->assignee) &middot; {{ $post->assignee->name }}@endif</div>
                     </div>
                     <x-status-select :post="$post" />
                 </li>

@@ -16,14 +16,21 @@ class StatusBoard extends Component
     {
         validator(['status' => $status], ['status' => [Rule::in(array_keys(Post::STATUSES))]])->validate();
 
-        Post::findOrFail($id)->update(['status' => $status]);
+        $post = Post::visibleTo(auth()->user())->findOrFail($id);
+        $post->update(['status' => $status, 'seen_at' => $post->seen_at ?? now()]);
+    }
+
+    public function markSeen(int $id): void
+    {
+        Post::visibleTo(auth()->user())->whereKey($id)->whereNull('seen_at')->update(['seen_at' => now()]);
     }
 
     public function render()
     {
-        $posts = Post::query()
+        $posts = Post::visibleTo(auth()->user())->with('assignee')
             ->when($this->year !== '', fn ($q) => $q->whereYear('created_at', $this->year))
             ->when($this->month !== '', fn ($q) => $q->whereMonth('created_at', $this->month))
+            ->orderByRaw("priority = 'urgent' desc") // urgent first
             ->latest()
             ->get()
             ->groupBy('status');
@@ -34,7 +41,7 @@ class StatusBoard extends Component
 
         return view('livewire.status-board', [
             'posts' => $posts,
-            'years' => Post::pluck('created_at')->map->year->unique()->sortDesc(),
+            'years' => Post::visibleTo(auth()->user())->pluck('created_at')->map->year->unique()->sortDesc(),
         ]);
     }
 }

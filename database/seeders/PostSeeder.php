@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Post;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class PostSeeder extends Seeder
@@ -25,10 +26,21 @@ class PostSeeder extends Seeder
             ['Learn Tailwind basics', 'Older task to test the year filter.', 'doing', '2025-09-10'],
         ];
 
-        foreach ($rows as [$title, $body, $status, $date]) {
+        // two demo employees (password: "password"); your own account stays the boss
+        $team = collect([['Alice Tan', 'alice@example.com'], ['Ben Lim', 'ben@example.com']])
+            ->map(fn ($u) => User::firstOrCreate(['email' => $u[1]], ['name' => $u[0], 'password' => 'password']));
+        $boss = User::where('role', 'boss')->first();
+
+        foreach ($rows as $i => [$title, $body, $status, $date]) {
             // updateOrCreate by title so running the seeder twice does not duplicate rows
-            Post::updateOrCreate(['title' => $title], ['body' => $body, 'status' => $status])
-                ->forceFill(['created_at' => $date])->save();
+            Post::updateOrCreate(['title' => $title], [
+                'body' => $body,
+                'status' => $status,
+                'user_id' => $team[$i % 2]->id,
+                'assigned_by' => $boss?->id,
+                'priority' => in_array($i, [4, 7, 9]) ? 'urgent' : 'normal',
+                'seen_at' => in_array($i, [7, 8]) ? null : now(), // two tasks still "new"
+            ])->forceFill(['created_at' => $date])->save();
         }
     }
 }

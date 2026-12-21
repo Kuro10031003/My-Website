@@ -12,6 +12,21 @@
             <flux:textarea wire:model="body" label="Body" placeholder="Write your post..." />
             @error('body') <flux:error>{{ $message }}</flux:error> @enderror
 
+            @if (auth()->user()->isBoss())
+                <flux:select wire:model="assignee" label="Assign to" placeholder="Choose a person...">
+                    @foreach ($employees as $employee)
+                        <flux:select.option value="{{ $employee->id }}">{{ $employee->name }}</flux:select.option>
+                    @endforeach
+                </flux:select>
+                @error('assignee') <flux:error>{{ $message }}</flux:error> @enderror
+            @endif
+
+            <flux:select wire:model="priority" label="Priority">
+                @foreach (\App\Models\Post::PRIORITIES as $value => $label)
+                    <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
+                @endforeach
+            </flux:select>
+
             <flux:select wire:model="status" label="Status">
                 @foreach (\App\Models\Post::STATUSES as $value => $label)
                     <flux:select.option value="{{ $value }}">{{ $label }}</flux:select.option>
