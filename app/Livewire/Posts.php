@@ -3,6 +3,9 @@
 namespace App\Livewire;
 
 use App\Models\Post;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\Rule;
 use Livewire\Attributes\On;
 use Livewire\Component;
@@ -10,12 +13,19 @@ use Livewire\Component;
 class Posts extends Component
 {
     public $posts = [];
+
     public ?int $editingPostId = null;
+
     public string $editTitle = '';
+
     public string $editBody = '';
+
     public string $editStatus = 'todo';
+
     public ?int $viewingPostId = null;
+
     public string $viewTitle = '';
+
     public string $viewBody = '';
 
     public function mount(): void
@@ -23,9 +33,14 @@ class Posts extends Component
         $this->loadPosts();
     }
 
-    private function visible()
+    private function visible(): Builder
     {
-        return Post::visibleTo(auth()->user());
+        $user = Auth::user();
+        if (! ($user instanceof User)) {
+            abort(403);
+        }
+
+        return Post::visibleTo($user);
     }
 
     public function loadPosts(): void
@@ -92,5 +107,3 @@ class Posts extends Component
         return view('livewire.posts');
     }
 }
-
-

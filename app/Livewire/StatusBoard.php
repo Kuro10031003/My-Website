@@ -9,7 +9,9 @@ use Livewire\Component;
 class StatusBoard extends Component
 {
     public string $month = '';
+
     public string $year = '';
+
     public string $search = '';
 
     public function setStatus(int $id, string $status): void

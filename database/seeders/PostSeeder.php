@@ -19,6 +19,7 @@ class PostSeeder extends Seeder
         $make = function (string $name, string $email, string $role) {
             $user = User::firstOrCreate(['email' => $email], ['name' => $name, 'password' => 'password']);
             $user->forceFill(['role' => $role])->save(); // role is not mass-assignable on purpose
+
             return $user;
         };
         $boss = $make('Boss', 'boss@gmail.com', 'boss');

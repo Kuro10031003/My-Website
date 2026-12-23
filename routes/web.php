@@ -12,5 +12,4 @@ Route::middleware(['auth'])->group(function () {
     Route::view('posts', 'posts')->name('posts');
 });
 
-
 require __DIR__.'/settings.php';

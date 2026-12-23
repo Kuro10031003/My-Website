@@ -8,25 +8,37 @@ use Livewire\Component;
 
 class ChatBubble extends Component
 {
-    public ?int $chatWith = null; // null = group chat
+    public ?int $chatWith = null;
+
     public string $body = '';
 
-    public function select(?int $userId): void
+    public string $searchPeople = '';
+
+    public function select(int $userId): void
     {
+        abort_unless($userId !== (int) auth()->id() && User::whereKey($userId)->exists(), 404);
+
         $this->chatWith = $userId;
+        $this->reset('body');
+    }
+
+    public function backToChats(): void
+    {
+        $this->chatWith = null;
+        $this->reset('body');
     }
 
     public function send(): void
     {
-        $this->validate([
+        $validated = $this->validate([
             'body' => ['required', 'string', 'max:1000'],
-            'chatWith' => ['nullable', 'exists:users,id', 'not_in:'.auth()->id()],
+            'chatWith' => ['required', 'integer', 'exists:users,id', 'not_in:'.auth()->id()],
         ]);
 
         Message::create([
             'sender_id' => auth()->id(),
-            'recipient_id' => $this->chatWith,
-            'body' => $this->body,
+            'recipient_id' => $validated['chatWith'],
+            'body' => $validated['body'],
         ]);
 
         $this->reset('body');
@@ -35,20 +47,31 @@ class ChatBubble extends Component
     public function render()
     {
         $me = auth()->id();
+        $search = trim($this->searchPeople);
 
-        $messages = Message::with('sender:id,name')->latest('id')->limit(50)
-            ->when(
-                $this->chatWith === null,
-                fn ($q) => $q->whereNull('recipient_id'),
-                fn ($q) => $q->where(fn ($w) => $w
-                    ->where(fn ($x) => $x->where('sender_id', $me)->where('recipient_id', $this->chatWith))
-                    ->orWhere(fn ($x) => $x->where('sender_id', $this->chatWith)->where('recipient_id', $me))),
-            )
-            ->get(); // newest first; the view stacks them bottom-up
+        $people = User::query()
+            ->where('id', '!=', $me)
+            ->when($search !== '', fn ($query) => $query->where('name', 'like', '%'.$search.'%'))
+            ->orderBy('name')
+            ->get(['id', 'name']);
+
+        $activePerson = $people->firstWhere('id', $this->chatWith)
+            ?? User::query()->whereKey($this->chatWith)->first(['id', 'name']);
+
+        $messages = $this->chatWith === null
+            ? collect()
+            : Message::with('sender:id,name')
+                ->where(fn ($query) => $query
+                    ->where(fn ($sent) => $sent->where('sender_id', $me)->where('recipient_id', $this->chatWith))
+                    ->orWhere(fn ($received) => $received->where('sender_id', $this->chatWith)->where('recipient_id', $me)))
+                ->latest('id')
+                ->limit(100)
+                ->get();
 
         return view('livewire.chat-bubble', [
             'messages' => $messages,
-            'people' => User::where('id', '!=', $me)->orderBy('name')->get(['id', 'name']),
+            'people' => $people,
+            'activePerson' => $activePerson,
         ]);
     }
 }
