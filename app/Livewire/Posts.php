@@ -90,12 +90,14 @@ class Posts extends Component
         $this->dispatch('modal-close', name: 'edit-post');
     }
 
-    public function delete(int $postId): void
-    {
-        $this->visible()->findOrFail($postId)->delete();
-        $this->loadPosts();
-    }
+   public function delete(int $postId): void
+{
+    $user = Auth::user();
+    abort_unless($user instanceof User && $user->isBoss(), 403); // boss only
 
+    $this->visible()->findOrFail($postId)->delete();
+    $this->loadPosts();
+}
     #[On('post-created')]
     public function refreshPosts(): void
     {

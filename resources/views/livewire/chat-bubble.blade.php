@@ -1,6 +1,6 @@
 <div wire:poll.3s x-data="{ open: $wire.entangle('open').live }" class="fixed bottom-6 right-6 z-50">
     <div x-show="open" x-cloak class="fixed inset-0 z-50 bg-black/20 sm:flex sm:items-center sm:justify-center sm:p-6">
-        <div class="flex h-[100dvh] w-full max-w-5xl overflow-hidden bg-white shadow-2xl dark:bg-zinc-900 sm:h-[min(42rem,calc(100dvh-3rem))] sm:flex-row sm:rounded-2xl sm:border sm:border-zinc-200 dark:sm:border-zinc-700">
+        <div class="flex h-dvh w-full max-w-5xl overflow-hidden bg-white shadow-2xl dark:bg-zinc-900 sm:h-[min(42rem,calc(100dvh-3rem))] sm:flex-row sm:rounded-2xl sm:border sm:border-zinc-200 dark:sm:border-zinc-700">
             <aside class="{{ $chatWith === null ? 'flex' : 'hidden' }} w-full shrink-0 flex-col border-r border-zinc-200 dark:border-zinc-700 sm:w-80 sm:flex">
                 <div class="flex items-center justify-between bg-emerald-600 px-4 py-4 text-white">
                     <div>
@@ -60,7 +60,7 @@
                         @forelse ($messages as $message)
                             @php $mine = (int) $message->sender_id === (int) auth()->id(); @endphp
                             <div wire:key="msg-{{ $message->id }}" class="flex flex-col {{ $mine ? 'items-end' : 'items-start' }}">
-                                <div class="max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm shadow-sm {{ $mine ? 'rounded-br-md bg-emerald-600 text-white' : 'rounded-bl-md bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100' }}">{{ $message->body }}</div>
+                                <div class="max-w-[85%] whitespace-pre-wrap wrap-break-word rounded-2xl px-4 py-2 text-sm shadow-sm {{ $mine ? 'rounded-br-md bg-emerald-600 text-white' : 'rounded-bl-md bg-white text-zinc-900 dark:bg-zinc-800 dark:text-zinc-100' }}">{{ $message->body }}</div>
                                 <span class="mt-1 px-1 text-[10px] text-zinc-500">{{ $message->created_at?->format('H:i') }}</span>
                             </div>
                         @empty
