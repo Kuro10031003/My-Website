@@ -1,4 +1,4 @@
-<div wire:poll.3s x-data="{ open: false }" class="fixed bottom-6 right-6 z-50">
+<div wire:poll.3s x-data="{ open: $wire.entangle('open').live }" class="fixed bottom-6 right-6 z-50">
     <div x-show="open" x-cloak class="fixed inset-0 z-50 bg-black/20 sm:flex sm:items-center sm:justify-center sm:p-6">
         <div class="flex h-[100dvh] w-full max-w-5xl overflow-hidden bg-white shadow-2xl dark:bg-zinc-900 sm:h-[min(42rem,calc(100dvh-3rem))] sm:flex-row sm:rounded-2xl sm:border sm:border-zinc-200 dark:sm:border-zinc-700">
             <aside class="{{ $chatWith === null ? 'flex' : 'hidden' }} w-full shrink-0 flex-col border-r border-zinc-200 dark:border-zinc-700 sm:w-80 sm:flex">
@@ -28,6 +28,9 @@
                                 <span class="block truncate font-medium">{{ $person->name }}</span>
                                 <span class="block truncate text-xs text-zinc-500">Open conversation</span>
                             </span>
+                            @if ($unread->has($person->id))
+                                <span class="rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold text-white">{{ $unread[$person->id] }}</span>
+                            @endif
                         </button>
                     @empty
                         <div class="px-4 py-8 text-center text-sm text-zinc-500">No people found.</div>
@@ -83,7 +86,14 @@
     </div>
 
     <button type="button" x-show="! open" x-on:click="open = true" aria-label="Open chat"
-        class="rounded-full bg-emerald-600 p-4 text-white shadow-lg hover:bg-emerald-700">
+        class="relative rounded-full bg-emerald-600 p-4 text-white shadow-lg hover:bg-emerald-700">
         <flux:icon.chat-bubble-left-right class="size-6" />
+        @if ($unread->isNotEmpty())
+            <span class="absolute -right-1 -top-1 flex items-center gap-1 rounded-full bg-red-600 px-1.5 py-0.5 text-xs font-semibold">
+                <flux:icon.bell class="size-3" />
+                {{ $unread->sum() }}
+                <span class="sr-only">unread messages</span>
+            </span>
+        @endif
     </button>
 </div>

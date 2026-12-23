@@ -4,10 +4,13 @@ namespace App\Livewire;
 
 use App\Models\Message;
 use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 class ChatBubble extends Component
 {
+    public bool $open = false;
+
     public ?int $chatWith = null;
 
     public string $body = '';
@@ -16,7 +19,7 @@ class ChatBubble extends Component
 
     public function select(int $userId): void
     {
-        abort_unless($userId !== (int) auth()->id() && User::whereKey($userId)->exists(), 404);
+        abort_unless($userId !== (int) Auth::id() && User::whereKey($userId)->exists(), 404);
 
         $this->chatWith = $userId;
         $this->reset('body');
@@ -32,11 +35,11 @@ class ChatBubble extends Component
     {
         $validated = $this->validate([
             'body' => ['required', 'string', 'max:1000'],
-            'chatWith' => ['required', 'integer', 'exists:users,id', 'not_in:'.auth()->id()],
+            'chatWith' => ['required', 'integer', 'exists:users,id', 'not_in:'.Auth::id()],
         ]);
 
         Message::create([
-            'sender_id' => auth()->id(),
+            'sender_id' => Auth::id(),
             'recipient_id' => $validated['chatWith'],
             'body' => $validated['body'],
         ]);
@@ -46,7 +49,7 @@ class ChatBubble extends Component
 
     public function render()
     {
-        $me = auth()->id();
+        $me = Auth::id();
         $search = trim($this->searchPeople);
 
         $people = User::query()
@@ -57,6 +60,16 @@ class ChatBubble extends Component
 
         $activePerson = $people->firstWhere('id', $this->chatWith)
             ?? User::query()->whereKey($this->chatWith)->first(['id', 'name']);
+
+        // Read only when the window is really open on that person.
+        if ($this->open && $this->chatWith !== null) {
+            Message::where('sender_id', $this->chatWith)->where('recipient_id', $me)
+                ->whereNull('seen_at')->update(['seen_at' => now()]);
+        }
+
+        // sender id => number of unread messages
+        $unread = Message::where('recipient_id', $me)->whereNull('seen_at')
+            ->selectRaw('sender_id, count(*) as total')->groupBy('sender_id')->pluck('total', 'sender_id');
 
         $messages = $this->chatWith === null
             ? collect()
@@ -72,6 +85,7 @@ class ChatBubble extends Component
             'messages' => $messages,
             'people' => $people,
             'activePerson' => $activePerson,
+            'unread' => $unread,
         ]);
     }
 }
