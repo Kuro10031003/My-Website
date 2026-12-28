@@ -12,4 +12,8 @@ Route::middleware(['auth'])->group(function () {
     Route::view('posts', 'posts')->name('posts');
 });
 
+Route::middleware(['auth'])->group(function () {
+    Route::view('chat', 'chat')->name('chat');
+});
+
 require __DIR__.'/settings.php';
