@@ -14,6 +14,8 @@ class Posts extends Component
 {
     public $posts = [];
 
+    public string $statusFilter = ''; // '' = all
+
     public ?int $editingPostId = null;
 
     public string $editTitle = '';
@@ -45,7 +47,17 @@ class Posts extends Component
 
     public function loadPosts(): void
     {
-        $this->posts = $this->visible()->with('assignee')->latest()->get();
+        $this->posts = $this->visible()
+            ->when($this->statusFilter !== '', fn ($query) => $query->where('status', $this->statusFilter))
+            ->with('assignee')
+            ->latest()
+            ->get();
+    }
+
+    public function filter(string $status): void
+    {
+        $this->statusFilter = $status;
+        $this->loadPosts();
     }
 
     public function edit(int $postId): void
@@ -90,14 +102,15 @@ class Posts extends Component
         $this->dispatch('modal-close', name: 'edit-post');
     }
 
-   public function delete(int $postId): void
-{
-    $user = Auth::user();
-    abort_unless($user instanceof User && $user->isBoss(), 403); // boss only
+    public function delete(int $postId): void
+    {
+        $user = Auth::user();
+        abort_unless($user instanceof User && $user->isBoss(), 403); // boss only
 
-    $this->visible()->findOrFail($postId)->delete();
-    $this->loadPosts();
-}
+        $this->visible()->findOrFail($postId)->delete();
+        $this->loadPosts();
+    }
+
     #[On('post-created')]
     public function refreshPosts(): void
     {
